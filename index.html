@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Roux et le Gardien d'ambre</title>
+<meta name="claude:search" content="Jeu de plateforme en pixel art façon 16 bits. On dirige Roux, un panda roux, à travers une prairie, une grotte de cristal et des ruines au crépuscule, jusqu'au combat contre un gardien de pierre. Clavier, manette ou commandes tactiles flottantes, sur ordinateur et mobile. Autres noms : platformer rétro, jeu façon SNES ou Mega Drive.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0e2c">
+<style>
+:root{color-scheme:dark;--ink:#1a0e2c;--gold:#fcc434;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:#fff6dc;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0}
+#cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;display:block}
+#probe{position:fixed;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+#panel{position:absolute;left:0;right:0;bottom:0;display:none;background:
+ radial-gradient(circle at 2px 2px,#ffffff14 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(#5a2450,#2a1440);border-top:4px solid var(--gold);box-shadow:inset 0 4px 0 #8c3a28}
+.tall #panel{display:block}
+#bar{position:absolute;top:calc(var(--st) + 6px);right:calc(var(--sr) + 6px);display:flex;gap:4px;z-index:3}
+button{font:inherit;color:inherit;cursor:pointer}
+#bar button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+#bar i{width:32px;height:32px;display:grid;place-items:center;background:#1a0e2cb0;border:2px solid #fff6dc88}
+#bar svg{width:16px;height:16px;fill:#fff6dc;shape-rendering:crispEdges}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.ctl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none;z-index:2;will-change:transform}
+.touch .ctl,.touch .ctl *{display:block}
+.ctl>b{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+#stick>b{width:112px;height:112px;background:#1a0e2c55;border:3px solid #fff6dc55}
+#knob{position:absolute;width:0;height:0}#knob b{position:absolute;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);background:#fff6dc99;box-shadow:inset 0 -6px 0 #0003;border:3px solid #1a0e2c88}
+#stick.on>b{border-color:#fff6dcaa}
+#bj>b{width:80px;height:80px;background:#e4602a99;border:3px solid #ffd45299}#bd>b{width:60px;height:60px;background:#149aa099;border:3px solid #a4ffe099}
+.ctl svg{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);fill:#fff6dc;shape-rendering:crispEdges}
+#bj.on>b{background:#ff8c3ce0;transform:translate(-50%,-50%) scale(.92)}#bd.on>b{background:#3ad4bee0;transform:translate(-50%,-50%) scale(.92)}
+.tall .ctl>b{opacity:1}.menu .ctl{opacity:.35}
+#pause{position:absolute;inset:0;display:none;place-items:center;background:#1a0e2cc0;z-index:4}
+.paused #pause{display:grid}
+#pause div{display:grid;gap:10px;width:min(300px,86vw);padding:20px;background:#3c1c50;border:4px solid var(--gold);box-shadow:0 0 0 4px var(--ink)}
+#pause h2{margin:0 0 4px;font-size:26px;text-align:center;color:var(--gold)}
+#pause button{min-height:46px;border:3px solid #fff6dc55;background:#5a2a68}#pause button:hover{background:#7a3a80}
+#pause p{margin:4px 0 0;font-size:14px;color:#f0d8e0}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Zone de jeu"></canvas>
+<div id="panel"></div><div id="probe"></div>
+<div id="stick" class="ctl"><b></b><div id="knob"><b></b></div></div>
+<div id="bd" class="ctl"><b></b><svg viewBox="0 0 10 10"><path d="M1 1h2v2h2v1h1v2H5v1H3v2H1V7h1V6h1V4H2V3H1zM5 1h2v2h1v1h1v2H8v1H7v2H5V7h1V6h1V4H6V3H5z"/></svg></div>
+<div id="bj" class="ctl"><b></b><svg viewBox="0 0 10 10"><path d="M4 1h2v1h1v1h1v1h1v2H6v3H4V6H1V4h1V3h1V2h1z"/></svg></div>
+<div id="bar">
+ <button id="b-snd" aria-label="Couper ou remettre le son"><i><svg viewBox="0 0 8 8"><path d="M0 3h2V2h1V1h1v6H3V6H2V5H0z"/><path id="wav" d="M5 3h1v2H5zM6 1h1v1h1v4H7v1H6V6h1V2H6z"/></svg></i></button>
+ <button id="b-full" aria-label="Plein écran"><i><svg viewBox="0 0 8 8"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z"/></svg></i></button>
+ <button id="b-pause" aria-label="Pause"><i><svg viewBox="0 0 8 8"><path d="M1 1h2v6H1zM5 1h2v6H5z"/></svg></i></button>
+</div>
+<div id="pause" role="dialog" aria-label="Pause"><div><h2>Pause</h2><button id="p-go">Reprendre</button><button id="p-ck">Revenir au dernier fanal</button><button id="p-re">Recommencer le niveau</button><button id="p-flip">Inverser les mains (tactile)</button>
+<p>Clavier : flèches ou ZQSD, Espace pour sauter, X ou Maj pour le dash, Bas en l'air pour plonger.</p></div></div>
+<script src="js/art.js"></script><script src="js/hero.js"></script><script src="js/sprites.js"></script><script src="js/level.js"></script><script src="js/world.js"></script><script src="js/audio.js"></script><script src="js/input.js"></script><script src="js/text.js"></script><script src="js/entities.js"></script><script src="js/player.js"></script><script src="js/game.js"></script>
+</body>
+</html>
